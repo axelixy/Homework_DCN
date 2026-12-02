@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: achievement2-app
+  namespace: student-22
+spec:
+  # deploy.sh sets ingressClassName from INGRESS_CLASS supplied by the teacher.
+  rules:
+    - host: student-22.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: achievement2-app
+                port:
+                  name: http

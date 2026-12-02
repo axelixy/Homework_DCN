@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: achievement2-config
+  namespace: student-22
+data:
+  PGHOST: achievement2-db
+  PGPORT: "5432"
+  PGDATABASE: numbers
+  MAX_NUMBER: "1000"

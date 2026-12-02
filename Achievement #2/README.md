@@ -101,6 +101,13 @@ docker compose down
 данные основного приложения. `docker compose down` сохраняет основной volume.
 Для просмотра логов: `docker compose logs app`.
 
+## Развёртывание в Kubernetes
+
+Манифесты Deployment, Service, Ingress и PostgreSQL для namespace `student-22`
+находятся в [03_high/k8s](03_high/k8s/).
+Пошаговая инструкция публикации образа, развёртывания и проверки через `curl`:
+[Kubernetes README](03_high/k8s/README.md).
+
 ## Диаграмма компонентов
 
 ![Диаграмма компонентов](01_standard/components.svg)

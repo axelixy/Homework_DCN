@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: achievement2-app
+  namespace: student-22
+spec:
+  type: ClusterIP
+  selector:
+    app: achievement2-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
