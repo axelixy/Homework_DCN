@@ -14,7 +14,7 @@ from app import create_app
 
 @pytest.fixture
 def database_url():
-    return os.environ["TEST_DATABASE_URL"]
+    return os.getenv("TEST_DATABASE_URL", "")
 
 
 @pytest.fixture
@@ -163,6 +163,18 @@ def test_zero_maximum(database_url):
             connection.execute("TRUNCATE received_numbers")
         assert test_client.post("/increment", json={"number": 0}).json() == {"result": 1}
         assert test_client.post("/increment", json={"number": 1}).status_code == 422
+
+
+def test_environment_configuration(database_url, monkeypatch):
+    # In Compose, the connection is configured entirely through PG* variables.
+    if database_url:
+        monkeypatch.setenv("DATABASE_URL", database_url)
+    else:
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("MAX_NUMBER", "7")
+    with TestClient(create_app()) as test_client:
+        assert test_client.get("/health").status_code == 200
+        assert test_client.post("/increment", json={"number": 8}).status_code == 422
 
 
 def test_database_failure(client, monkeypatch, caplog):

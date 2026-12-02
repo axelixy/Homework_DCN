@@ -56,7 +56,8 @@ def process_number(database_url, number):
 
 def create_app(database_url=None, max_number=None):
     if database_url is None:
-        database_url = os.environ["DATABASE_URL"]
+        # An empty conninfo lets psycopg read the standard PG* environment variables.
+        database_url = os.getenv("DATABASE_URL", "")
     if max_number is None:
         max_number = int(os.getenv("MAX_NUMBER", "1000"))
     if type(max_number) is not int or not 0 <= max_number < 2**63 - 1:

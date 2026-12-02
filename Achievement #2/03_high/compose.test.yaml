@@ -6,7 +6,11 @@ services:
       context: .
       target: test
     environment:
-      TEST_DATABASE_URL: postgresql://numbers:numbers@db:5432/numbers_test
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${PGDATABASE:?Set PGDATABASE in .env}_test
+      PGUSER: ${PGUSER:?Set PGUSER in .env}
+      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -14,13 +18,13 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: numbers_test
-      POSTGRES_USER: numbers
-      POSTGRES_PASSWORD: numbers
+      POSTGRES_DB: ${PGDATABASE:?Set PGDATABASE in .env}_test
+      POSTGRES_USER: ${PGUSER:?Set PGUSER in .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U numbers -d numbers_test"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 2s
       timeout: 3s
       retries: 20

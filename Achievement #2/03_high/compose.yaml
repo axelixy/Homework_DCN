@@ -19,11 +19,16 @@ services:
       retries: 10
 
   app:
+    image: achievement2-app:latest
     build:
       context: .
       target: runtime
     environment:
-      DATABASE_URL: postgresql://numbers:numbers@db:5432/numbers
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${PGDATABASE:?Set PGDATABASE in .env}
+      PGUSER: ${PGUSER:?Set PGUSER in .env}
+      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
       MAX_NUMBER: ${MAX_NUMBER:-1000}
     depends_on:
       db:
@@ -40,15 +45,15 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: numbers
-      POSTGRES_USER: numbers
-      POSTGRES_PASSWORD: numbers
+      POSTGRES_DB: ${PGDATABASE:?Set PGDATABASE in .env}
+      POSTGRES_USER: ${PGUSER:?Set PGUSER in .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
     volumes:
       - numbers_data:/var/lib/postgresql/data
     networks:
       - backend
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U numbers -d numbers"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 3s
       timeout: 3s
       retries: 20
